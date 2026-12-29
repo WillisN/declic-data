@@ -39,6 +39,7 @@ Chaque exemple tient en 25 lignes environ. Ouvre le fichier, change la ligne mar
 | Vérifier mes exercices | `./projet tester 1` (puis 2 et 3) |
 | Traiter une journée complète | `./projet jour 2026-12-07` |
 | Lancer une seule étape | `./projet jour 2026-12-07 silver` |
+| Suivre une vente, étape par étape | `./projet suivre V000093` |
 | Voir le résultat d'une journée | `./projet voir 2026-12-07` |
 | Lancer les 8 journées dans Airflow | `./projet activer`, puis `./projet etat` |
 | Simuler l'incident | `./projet casser` ou `./projet reparer` |
@@ -49,9 +50,22 @@ Chaque exemple tient en 25 lignes environ. Ouvre le fichier, change la ligne mar
 
 Une enseigne fictive de 5 magasins dépose chaque soir un fichier de ventes. Une API donne le catalogue des produits. Le flux produit le chiffre d'affaires par magasin et par catégorie.
 
+```mermaid
+flowchart LR
+  A[Fichier des caisses] --> B["<b>BRONZE</b><br>copie brute"]
+  P[API des produits] --> B
+  B --> S["<b>SILVER</b><br>données propres"]
+  S --> C{Contrôles}
+  C --> G["<b>GOLD</b><br>chiffres du métier"]
 ```
-fichier + API  >  bronze (brut)  >  silver (propre)  >  contrôles  >  gold (métier)
+
+**Pour voir ce qui se passe vraiment,** suis une vente du fichier brut jusqu'au chiffre d'affaires :
+
+```bash
+./projet suivre V000093
 ```
+
+L'explication complète, étape par étape, est dans [COULISSES.md](COULISSES.md) : ce que fait chaque commande, où sont rangées les données, et à quoi ça correspond en entreprise.
 
 | Dossier | Contenu |
 |---|---|

@@ -52,6 +52,7 @@ Utilisation : ./projet COMMANDE
   essayer 1|2|3                  Lance un petit exemple : Python, Spark ou Airflow
   tester [1|2|3]                 Vérifie un module, ou tous
   jour DATE [ETAPE]              Traite une journée : ./projet jour 2026-12-07
+  suivre VENTE [DATE]            Montre ce que devient une vente, étape par étape : ./projet suivre V000093
   voir DATE                      Affiche le chiffre d'affaires d'une journée
 
   activer                        Active le DAG, qui rattrape les 8 journées
@@ -104,6 +105,7 @@ case "$commande" in
   jour)
     exiger "${1:-}" "jour 2026-12-07"
     spark_ python -m flux.pipeline "$@" ;;
+  suivre)      spark_ python -m outils.suivre "${1:-V000093}" "${2:-2026-12-07}" ;;
   voir)
     exiger "${1:-}" "voir 2026-12-07"
     spark_ python -m outils.voir "$1" ;;
