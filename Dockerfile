@@ -6,8 +6,10 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt /tmp/
+# uv installe les paquets comme pip, en les téléchargeant en parallèle.
 RUN python3 -m venv /opt/venv \
- && /opt/venv/bin/pip install --no-cache-dir -r /tmp/requirements.txt \
+ && /opt/venv/bin/pip install --no-cache-dir uv \
+ && /opt/venv/bin/uv pip install --no-cache --python /opt/venv/bin/python -r /tmp/requirements.txt \
     -c https://raw.githubusercontent.com/apache/airflow/constraints-3.4.1/constraints-3.12.txt
 
 # Même identifiant que ton utilisateur : les fichiers créés par le flux t'appartiennent.

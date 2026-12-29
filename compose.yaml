@@ -26,7 +26,7 @@ services:
       catalogue:
         condition: service_healthy
     ports:
-      - "127.0.0.1:8080:8080"     # accessible depuis ta machine seulement
+      - "127.0.0.1:${PORT:-8080}:8080"     # accessible depuis ta machine seulement
     volumes:
       - .:/projet
       - airflow:/airflow

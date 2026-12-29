@@ -12,7 +12,8 @@ from airflow.sdk import dag, task
     end_date=datetime(2026, 12, 15),
     catchup=True,  # rattrape les journées passées
     max_active_runs=1,  # une journée à la fois
-    # Exercice 3.2 : une tâche en échec doit réessayer 1 fois, après 10 secondes (default_args)
+    # À TOI (3.2) : en cas d'échec, réessayer 1 fois après 10 secondes. Ajoute cette ligne :
+    #   default_args={"retries": 1, "retry_delay": timedelta(seconds=10)},
     tags=["ventes"],
 )
 def ventes_quotidiennes():
@@ -23,8 +24,9 @@ def ventes_quotidiennes():
 
         etape_bronze(ds)
 
-    # Exercice 3.1 : ajoute les tâches silver, controles et gold sur le même modèle,
-    # puis enchaîne les quatre avec l'opérateur >>
+    # À TOI (3.1) : copie les 5 lignes de bronze trois fois, pour silver, controles et gold.
+    #   Dans chaque copie, change le nom de la fonction et celui de l'étape (etape_silver, etc.).
+    #   Puis remplace la ligne « bronze() » ci-dessous par : bronze() >> silver() >> controles() >> gold()
 
     bronze()
 

@@ -26,6 +26,7 @@ Utilisation : ./projet COMMANDE
   recommencer                    Efface l'historique et les résultats, puis redémarre
   journal                        Affiche les derniers messages, utile en cas de problème
 
+  essayer 1|2|3                  Lance un petit exemple : Python, Spark ou Airflow
   tester [1|2|3]                 Vérifie un module, ou tous
   jour DATE [ETAPE]              Traite une journée : ./projet jour 2026-12-07
   voir DATE                      Affiche le chiffre d'affaires d'une journée
@@ -51,14 +52,30 @@ commande=${1:-aide}
 shift || true
 case "$commande" in
   demarrer)
+    if ! docker info >/dev/null 2>&1; then
+      echo "Docker n'est pas démarré. Ouvre Docker Desktop, attends qu'il soit prêt, puis relance ./projet demarrer" >&2
+      exit 1
+    fi
+    echo "Démarrage. La première fois, compte 5 à 10 minutes de téléchargement."
     docker compose up --detach --build --wait
-    echo "C'est prêt. Airflow : http://localhost:8080" ;;
+    echo "C'est prêt. Airflow : http://localhost:${PORT:-8080}. Pour commencer : ./projet essayer 1" ;;
   journal)     docker compose logs --tail 60 ;;
   arreter)     docker compose stop ;;
   recommencer)
     docker compose down --volumes
     rm -rf lac donnees/depot/ventes_2026-12-14.csv
     exec ./projet demarrer ;;
+  essayer)
+    case "${1:-}" in
+      1) dans python decouverte/1_python.py ;;
+      2) spark_ python decouverte/2_spark.py ;;
+      3)
+        airflow_ dags reserialize >/dev/null
+        airflow_ dags unpause bonjour --yes >/dev/null
+        airflow_ dags trigger bonjour >/dev/null
+        echo "DAG bonjour lancé. Ouvre Airflow, clique sur bonjour, puis sur la tâche annoncer." ;;
+      *) echo "Choisis un exemple : ./projet essayer 1 (Python), 2 (Spark) ou 3 (Airflow)" ;;
+    esac ;;
   tester)      dans python -m pytest ${1:+tests/test_module$1.py} ;;
   jour)
     exiger "${1:-}" "jour 2026-12-07"

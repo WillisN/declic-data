@@ -1,4 +1,4 @@
-"""Module 1 : récupérer les données et les garder brutes (couche bronze)."""
+"""Module 1 : récupérer les données et les garder telles quelles (couche bronze)."""
 
 import csv
 import json
@@ -12,42 +12,77 @@ from flux.config import COLONNES_VENTES
 
 
 class FichierInvalide(Exception):
-    """Le fichier reçu n'a pas la structure attendue."""
+    """Erreur levée quand le fichier reçu n'a pas les bonnes colonnes."""
 
 
 def verifier_colonnes(chemin: Path) -> None:
-    """Lève FichierInvalide si l'en-tête du fichier n'est pas exactement COLONNES_VENTES."""
-    # Indice : Lis seulement la première ligne avec csv.reader (séparateur ;).
-    # Indice : Compare-la à COLONNES_VENTES. Le message d'erreur doit montrer les colonnes reçues.
-    raise NotImplementedError("Exercice 1.1 : à toi de jouer")
+    """Arrête le flux si les colonnes du fichier ne sont pas celles qu'on attend."""
+    # Étape 1 : lire seulement la première ligne, celle qui contient les noms des colonnes.
+    with open(chemin, encoding="utf-8", newline="") as fichier:
+        entete = next(csv.reader(fichier, delimiter=";"), [])
+
+    # Étape 2 : comparer avec la liste attendue.
+    # À TOI (1.1) : Si entete est différent de COLONNES_VENTES, arrête le flux avec cette ligne :
+    #   raise FichierInvalide(f"Colonnes attendues : {COLONNES_VENTES}, reçues : {entete}")
+    raise NotImplementedError("Exercice 1.1 : remplace cette ligne par ton code")
 
 
 def copier_ventes_brutes(jour: str, depot: Path, bronze: Path) -> Path:
-    """Vérifie puis copie, sans le modifier, le fichier du jour dans bronze/ventes/jour=AAAA-MM-JJ/ventes.csv."""
-    # Indice : Le fichier source s'appelle ventes_AAAA-MM-JJ.csv dans depot.
-    # Indice : S'il n'existe pas : FileNotFoundError, avec la date dans le message.
-    # Indice : Vérifie les colonnes, crée le dossier cible, copie, renvoie le chemin cible.
-    raise NotImplementedError("Exercice 1.2 : à toi de jouer")
+    """Copie le fichier du jour dans bronze, sans le modifier. Renvoie le chemin de la copie."""
+    source = depot / f"ventes_{jour}.csv"
+    cible = bronze / "ventes" / f"jour={jour}" / "ventes.csv"
+
+    # Étape 1 : si le fichier n'est pas arrivé, le dire clairement.
+    if not source.exists():
+        raise FileNotFoundError(f"Aucun fichier de ventes pour le {jour} dans {depot}")
+
+    # Étape 2 : vérifier, puis copier.
+    # À TOI (1.2) : Trois lignes, dans cet ordre :
+    #   a. vérifie les colonnes de source, avec ta fonction verifier_colonnes
+    #   b. crée le dossier : cible.parent.mkdir(parents=True, exist_ok=True)
+    #   c. copie le fichier : shutil.copy(source, cible)
+    raise NotImplementedError("Exercice 1.2 : remplace cette ligne par ton code")
+    return cible
 
 
 def appeler_api(url: str, page: int, essais: int = 4, attente: float = 0.5) -> dict:
-    """Appelle une page de l'API. En cas d'erreur 5xx ou de coupure, attend puis réessaie."""
-    # Indice : requests.get(url, params={"page": page}, timeout=10)
-    # Indice : Statut inférieur à 500 : raise_for_status(), puis renvoie le JSON.
-    # Indice : Sinon, ou en cas de ConnectionError ou Timeout : attends, puis réessaie.
-    # Indice : Après le dernier essai : RuntimeError, avec le mot indisponible dans le message.
-    raise NotImplementedError("Exercice 1.3 : à toi de jouer")
+    """Demande une page à l'API. Si elle est en panne, attend un peu puis réessaie."""
+    for essai in range(1, essais + 1):
+        # Étape 1 : poser la question. Si personne ne répond, reponse vaut None.
+        try:
+            reponse = requests.get(url, params={"page": page}, timeout=10)
+        except (requests.ConnectionError, requests.Timeout):
+            reponse = None
+
+        # Étape 2 : si la réponse est utilisable, on la renvoie et c'est terminé.
+        # À TOI (1.3) : Si reponse n'est pas None et que reponse.status_code est inférieur à 500 :
+        #   a. reponse.raise_for_status() arrête tout si c'est notre demande qui est fausse (4xx)
+        #   b. renvoie le contenu avec return reponse.json()
+        raise NotImplementedError("Exercice 1.3 : remplace cette ligne par ton code")
+
+        # Étape 3 : sinon, attendre un peu plus longtemps à chaque essai.
+        time.sleep(attente * essai)
+
+    raise RuntimeError(f"API indisponible après {essais} essais")
 
 
 def telecharger_produits(url: str, attente: float = 0.5) -> list[dict]:
-    """Parcourt toutes les pages de l'API et renvoie la liste complète des produits."""
-    # Indice : Commence à la page 1, ajoute contenu["produits"], arrête-toi quand contenu["derniere_page"] est vrai.
-    raise NotImplementedError("Exercice 1.4 : à toi de jouer")
+    """L'API donne 8 produits par page. Cette fonction lit toutes les pages."""
+    produits = []
+    page = 1
+    while True:
+        contenu = appeler_api(url, page, attente=attente)
+        # À TOI (1.4) : contenu["produits"] est une liste, contenu["derniere_page"] vaut True ou False.
+        #   a. ajoute les produits reçus : produits.extend(contenu["produits"])
+        #   b. si c'est la dernière page, termine avec return produits
+        #   c. sinon, passe à la page suivante : page = page + 1
+        raise NotImplementedError("Exercice 1.4 : remplace cette ligne par ton code")
 
 
 def enregistrer_produits(produits: list[dict], jour: str, bronze: Path) -> Path:
     """Fourni. Écrit le catalogue du jour, un produit par ligne."""
     cible = bronze / "produits" / f"jour={jour}" / "produits.json"
     cible.parent.mkdir(parents=True, exist_ok=True)
-    cible.write_text("\n".join(json.dumps(p, ensure_ascii=False) for p in produits), encoding="utf-8")
+    lignes = [json.dumps(produit, ensure_ascii=False) for produit in produits]
+    cible.write_text("\n".join(lignes), encoding="utf-8")
     return cible
