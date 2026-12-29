@@ -4,17 +4,21 @@ Tu vas reconstruire, en Python, Spark et Airflow, un flux de ventes que tu sais 
 
 ## Démarrer
 
-**Sur ta machine :** installe [Docker Desktop](https://www.docker.com/products/docker-desktop/), ouvre-le, puis lance cette commande dans le dossier du projet.
+**Sur ta machine :**
+
+1. Installe [Docker Desktop](https://www.docker.com/products/docker-desktop/) et [VS Code](https://code.visualstudio.com/). Sur Windows, installe aussi [Git](https://git-scm.com/downloads/win).
+2. Ouvre Docker Desktop et attends qu'il soit prêt.
+3. Dans VS Code, ouvre le dossier du projet (**File**, puis **Open Folder**), puis un terminal (**Terminal**, puis **New Terminal**). Tape :
 
 ```bash
 ./projet demarrer
 ```
 
-Rien d'autre à installer : Python, Spark et Airflow sont dans Docker. Compte 5 à 10 minutes la première fois. Sur Windows, tape les commandes dans **Git Bash**, installé avec Git.
+Python, Spark et Airflow sont dans Docker, tu n'as pas à les installer. Compte 5 à 10 minutes la première fois.
 
 **Dans GitHub Codespaces :** tout démarre seul.
 
-Airflow est ensuite sur http://localhost:8080, sans mot de passe (dans Codespaces : onglet **Ports**, port 8080). Si ce port est déjà pris : `PORT=8081 ./projet demarrer`.
+À la fin, la commande affiche l'adresse d'Airflow : http://localhost:8080, ou le port libre suivant si celui-ci est déjà pris. Il n'y a pas de mot de passe. Dans Codespaces, passe par l'onglet **Ports**, port 8080.
 
 ## Ta première victoire
 

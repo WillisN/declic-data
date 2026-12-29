@@ -17,11 +17,34 @@ airflow_() {
   dans airflow "$@" 2>"$journal" || { tail -n 15 "$journal" >&2; return 1; }
 }
 
+# Port sur lequel Airflow est ouvert en ce moment. Vide s'il est arrêté.
+port_actuel() {
+  local adresse
+  adresse=$(docker compose port airflow 8080 2>/dev/null || true)
+  adresse=${adresse##*:}
+  [[ "$adresse" =~ ^[1-9][0-9]*$ ]] && echo "$adresse" || true
+}
+occupe() { (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null; }
+# Garde le port en cours, sinon prend le premier libre à partir de 8080. Le choix est noté dans .env.
+choisir_port() {
+  local port
+  port=$(port_actuel)
+  if [ -z "$port" ]; then
+    port=${PORT:-8080}
+    while occupe "$port"; do
+      echo "Le port $port est déjà utilisé par un autre programme, j'essaie le suivant."
+      port=$((port + 1))
+    done
+  fi
+  export PORT=$port
+  echo "PORT=$port" > .env
+}
+
 aide() {
   cat <<'FIN'
 Utilisation : ./projet COMMANDE
 
-  demarrer                       Construit et démarre tout (Airflow : http://localhost:8080)
+  demarrer                       Construit et démarre tout, puis affiche l'adresse d'Airflow
   arreter                        Arrête tout, sans rien effacer
   recommencer                    Efface l'historique et les résultats, puis redémarre
   journal                        Affiche les derniers messages, utile en cas de problème
@@ -56,9 +79,10 @@ case "$commande" in
       echo "Docker n'est pas démarré. Ouvre Docker Desktop, attends qu'il soit prêt, puis relance ./projet demarrer" >&2
       exit 1
     fi
+    choisir_port
     echo "Démarrage. La première fois, compte 5 à 10 minutes de téléchargement."
     docker compose up --detach --build --wait
-    echo "C'est prêt. Airflow : http://localhost:${PORT:-8080}. Pour commencer : ./projet essayer 1" ;;
+    echo "C'est prêt. Airflow : http://localhost:$PORT. Pour commencer : ./projet essayer 1" ;;
   journal)     docker compose logs --tail 60 ;;
   arreter)     docker compose stop ;;
   recommencer)
@@ -73,7 +97,7 @@ case "$commande" in
         airflow_ dags reserialize >/dev/null
         airflow_ dags unpause bonjour --yes >/dev/null
         airflow_ dags trigger bonjour >/dev/null
-        echo "DAG bonjour lancé. Ouvre Airflow, clique sur bonjour, puis sur la tâche annoncer." ;;
+        echo "DAG bonjour lancé. Ouvre Airflow (http://localhost:$(port_actuel)), clique sur bonjour, puis sur la tâche annoncer." ;;
       *) echo "Choisis un exemple : ./projet essayer 1 (Python), 2 (Spark) ou 3 (Airflow)" ;;
     esac ;;
   tester)      dans python -m pytest ${1:+tests/test_module$1.py} ;;

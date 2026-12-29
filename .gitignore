@@ -3,3 +3,4 @@ a_importer/
 __pycache__/
 .pytest_cache/
 donnees/depot/ventes_2026-12-14.csv
+.env
