@@ -1,0 +1,79 @@
+# Databricks notebook source
+# MAGIC %md
+# MAGIC # Module 2 : tes transformations sur Databricks
+# MAGIC Clique sur **Run all**. Ce notebook contient ton code et les ventes du 7 décembre 2026.
+
+# COMMAND ----------
+
+# MAGIC %md ## Ton code : les transformations
+
+# COMMAND ----------
+
+{{TRANSFORMATION}}
+
+# COMMAND ----------
+
+# MAGIC %md ## Ton code : les contrôles
+
+# COMMAND ----------
+
+{{CONTROLES}}
+
+# COMMAND ----------
+
+# MAGIC %md ## Bronze : les données telles qu'elles arrivent
+
+# COMMAND ----------
+
+import base64
+import gzip
+import io
+
+import pandas as pd
+
+spark.sql("CREATE SCHEMA IF NOT EXISTS transition")
+
+
+def deballer(texte):
+    return io.BytesIO(gzip.decompress(base64.b64decode(texte)))
+
+
+def enregistrer(df, table):
+    df.write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"transition.{table}")
+    return spark.table(f"transition.{table}")
+
+
+ventes_brutes = pd.read_csv(deballer("{{VENTES}}"), sep=";", dtype=str, keep_default_na=False)
+magasins = pd.read_csv(deballer("{{MAGASINS}}"), sep=";", dtype=str)
+produits = pd.read_json(deballer("{{PRODUITS}}"))
+
+bronze = enregistrer(spark.createDataFrame(ventes_brutes), "bronze_ventes")
+magasins = enregistrer(spark.createDataFrame(magasins), "magasins")
+produits = enregistrer(spark.createDataFrame(produits), "produits")
+print(bronze.count(), "lignes reçues")
+
+# COMMAND ----------
+
+# MAGIC %md ## Silver : typé, dédoublonné, contrôlé
+
+# COMMAND ----------
+
+ventes = reperer_rejets(dedoublonner(typer_ventes(bronze)), produits)
+rejets = enregistrer(ventes.where("motif_rejet IS NOT NULL"), "silver_ventes_rejetees")
+silver = enregistrer(
+    enrichir(ventes.where("motif_rejet IS NULL").drop("motif_rejet"), produits, magasins), "silver_ventes"
+)
+
+controler_doublons(silver, "id_vente")
+controler_valeurs_manquantes(silver, ["horodatage", "code_magasin", "categorie", "montant"])
+controler_total(silver, rejets, Decimal("21396.28"))
+print(silver.count(), "ventes acceptées,", rejets.count(), "rejetées, 3 contrôles réussis")
+
+# COMMAND ----------
+
+# MAGIC %md ## Gold : ce que lit le métier
+
+# COMMAND ----------
+
+enregistrer(ca_par_magasin(silver), "gold_ca_par_magasin").show()
+enregistrer(ca_par_categorie(silver), "gold_ca_par_categorie").orderBy("rang").show()

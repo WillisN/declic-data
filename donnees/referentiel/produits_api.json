@@ -1,0 +1,122 @@
+[
+ {
+  "code_produit": "P001",
+  "libelle": "Casserole",
+  "categorie": "Cuisine",
+  "prix": 58.99
+ },
+ {
+  "code_produit": "P002",
+  "libelle": "Poêle",
+  "categorie": "Cuisine",
+  "prix": 6.15
+ },
+ {
+  "code_produit": "P003",
+  "libelle": "Bouilloire",
+  "categorie": "Cuisine",
+  "prix": 27.65
+ },
+ {
+  "code_produit": "P004",
+  "libelle": "Planche à découper",
+  "categorie": "Cuisine",
+  "prix": 23.2
+ },
+ {
+  "code_produit": "P005",
+  "libelle": "Couteau",
+  "categorie": "Cuisine",
+  "prix": 67.34
+ },
+ {
+  "code_produit": "P006",
+  "libelle": "Lampe",
+  "categorie": "Maison",
+  "prix": 62.2
+ },
+ {
+  "code_produit": "P007",
+  "libelle": "Coussin",
+  "categorie": "Maison",
+  "prix": 80.73
+ },
+ {
+  "code_produit": "P008",
+  "libelle": "Plaid",
+  "categorie": "Maison",
+  "prix": 11.48
+ },
+ {
+  "code_produit": "P009",
+  "libelle": "Miroir",
+  "categorie": "Maison",
+  "prix": 40.29
+ },
+ {
+  "code_produit": "P010",
+  "libelle": "Vase",
+  "categorie": "Maison",
+  "prix": 6.56
+ },
+ {
+  "code_produit": "P011",
+  "libelle": "Carnet",
+  "categorie": "Bureau",
+  "prix": 22.8
+ },
+ {
+  "code_produit": "P012",
+  "libelle": "Stylo",
+  "categorie": "Bureau",
+  "prix": 47.46
+ },
+ {
+  "code_produit": "P013",
+  "libelle": "Organiseur",
+  "categorie": "Bureau",
+  "prix": 6.28
+ },
+ {
+  "code_produit": "P014",
+  "libelle": "Support écran",
+  "categorie": "Bureau",
+  "prix": 21.1
+ },
+ {
+  "code_produit": "P015",
+  "libelle": "Tapis de souris",
+  "categorie": "Bureau",
+  "prix": 59.89
+ },
+ {
+  "code_produit": "P016",
+  "libelle": "Arrosoir",
+  "categorie": "Jardin",
+  "prix": 50.86
+ },
+ {
+  "code_produit": "P017",
+  "libelle": "Sécateur",
+  "categorie": "Jardin",
+  "prix": 22.96
+ },
+ {
+  "code_produit": "P018",
+  "libelle": "Pot",
+  "categorie": "Jardin",
+  "prix": 54.68
+ },
+ {
+  "code_produit": "P019",
+  "libelle": "Gants",
+  "categorie": "Jardin",
+  "prix": 73.61
+ },
+ {
+  "code_produit": "P020",
+  "libelle": "Lanterne",
+  "categorie": "Jardin",
+  "prix": 4.56
+ }
+]

@@ -1,0 +1,48 @@
+x-commun: &commun
+  image: declic-data
+  volumes:
+    - .:/projet
+
+services:
+  catalogue:                      # la fausse API du catalogue produits
+    <<: *commun
+    command: python -m api.serveur
+    environment:
+      HOTE_API: 0.0.0.0
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 8000))"]
+      interval: 5s
+      retries: 12
+
+  airflow:
+    <<: *commun
+    build:
+      context: .
+      args:
+        UID_PROJET: ${UID_PROJET:-1000}
+    command: airflow standalone
+    init: true
+    depends_on:
+      catalogue:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"     # accessible depuis ta machine seulement
+    volumes:
+      - .:/projet
+      - airflow:/airflow
+    environment:
+      URL_API: http://catalogue:8000/produits
+      AIRFLOW_HOME: /airflow
+      AIRFLOW__CORE__DAGS_FOLDER: /projet/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__PARALLELISM: "2"
+      # Pas de mot de passe : acceptable seulement parce que tout reste sur ta machine.
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8080/api/v2/monitor/health')"]
+      interval: 5s
+      start_period: 60s
+      retries: 24
+
+volumes:
+  airflow:

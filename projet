@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Toutes les commandes du projet. Lance ./projet sans rien pour voir la liste.
+set -euo pipefail
+cd "$(dirname "$0")"
+UID_PROJET=$(id -u)
+export UID_PROJET
+
+DAG=ventes_quotidiennes
+
+dans() { docker compose exec -T airflow "$@"; }
+# Comme dans(), sans les messages de démarrage de Java qui ne servent à rien ici.
+spark_() { dans "$@" 2> >(grep -vE 'incubator modules|log4j|log level|logging level|NativeCodeLoader' >&2); }
+# Commande Airflow silencieuse, sauf en cas d'échec.
+airflow_() {
+  local journal
+  journal=$(mktemp)
+  dans airflow "$@" 2>"$journal" || { tail -n 15 "$journal" >&2; return 1; }
+}
+
+aide() {
+  cat <<'FIN'
+Utilisation : ./projet COMMANDE
+
+  demarrer                       Construit et démarre tout (Airflow : http://localhost:8080)
+  arreter                        Arrête tout, sans rien effacer
+  recommencer                    Efface l'historique et les résultats, puis redémarre
+  journal                        Affiche les derniers messages, utile en cas de problème
+
+  tester [1|2|3]                 Vérifie un module, ou tous
+  jour DATE [ETAPE]              Traite une journée : ./projet jour 2026-12-07
+  voir DATE                      Affiche le chiffre d'affaires d'une journée
+
+  activer                        Active le DAG, qui rattrape les 8 journées
+  etat                           Affiche l'état de chaque journée
+  casser | reparer               Dépose le fichier cassé, ou corrigé, du 14 décembre
+  relancer DATE                  Relance une journée dans Airflow
+  rejouer DEBUT FIN              Recalcule plusieurs journées
+
+  databricks                     Prépare le notebook à importer dans Databricks
+FIN
+}
+
+# exiger DATE "exemple" : arrête la commande si la date est absente ou mal écrite.
+exiger() {
+  [[ "${1:-}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] && return
+  echo "Date attendue au format AAAA-MM-JJ. Exemple : ./projet $2" >&2
+  exit 1
+}
+
+commande=${1:-aide}
+shift || true
+case "$commande" in
+  demarrer)
+    docker compose up --detach --build --wait
+    echo "C'est prêt. Airflow : http://localhost:8080" ;;
+  journal)     docker compose logs --tail 60 ;;
+  arreter)     docker compose stop ;;
+  recommencer)
+    docker compose down --volumes
+    rm -rf lac donnees/depot/ventes_2026-12-14.csv
+    exec ./projet demarrer ;;
+  tester)      dans python -m pytest ${1:+tests/test_module$1.py} ;;
+  jour)
+    exiger "${1:-}" "jour 2026-12-07"
+    spark_ python -m flux.pipeline "$@" ;;
+  voir)
+    exiger "${1:-}" "voir 2026-12-07"
+    spark_ python -m outils.voir "$1" ;;
+  activer)
+    airflow_ dags reserialize >/dev/null
+    airflow_ dags unpause "$DAG" --yes >/dev/null
+    echo "DAG activé. Compte environ une minute par journée : ./projet etat" ;;
+  etat)        airflow_ dags list-runs "$DAG" --output plain | awk 'NR > 1 {print substr($5, 1, 10), $3}' | sort ;;
+  casser | reparer) dans python -m outils.panne "$commande" ;;
+  relancer)
+    exiger "${1:-}" "relancer 2026-12-14"
+    airflow_ tasks clear "$DAG" --start-date "$1" --end-date "$1T23:59:59" --yes >/dev/null
+    echo "Journée du $1 relancée." ;;
+  rejouer)
+    exiger "${1:-}" "rejouer 2026-12-08 2026-12-10"
+    exiger "${2:-}" "rejouer 2026-12-08 2026-12-10"
+    airflow_ backfill create --dag-id "$DAG" --reprocess-behavior completed \
+      --from-date "$1" --to-date "$2T23:59:59" >/dev/null
+    echo "Journées du $1 au $2 relancées." ;;
+  databricks)  dans python -m outils.databricks ;;
+  aide)        aide ;;
+  *)           echo "Commande inconnue : $commande" >&2; aide; exit 1 ;;
+esac

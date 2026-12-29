@@ -1,0 +1,2 @@
+# Les scripts doivent garder des fins de ligne Linux, même clonés depuis Windows.
+* text=auto eol=lf
