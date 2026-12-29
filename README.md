@@ -2,6 +2,22 @@
 
 Tu vas reconstruire, en Python, Spark et Airflow, un flux de ventes que tu sais sans doute déjà faire avec Talend, SSIS, Informatica, DataStage, du PL/SQL ou un autre outil. Une partie du code est déjà écrite. Cherche les commentaires `À TOI` : ils te disent quoi compléter, étape par étape.
 
+## Le contexte : à quoi sert ce projet
+
+Tu travailles pour une enseigne fictive de 5 magasins : Lyon, Paris, Lille, Marseille et Nantes. Elle vend des articles de cuisine, de maison, de bureau et de jardin, environ 450 ventes par jour.
+
+Chaque matin à 8 h, trois personnes attendent le même chiffre, le chiffre d'affaires de la veille :
+
+| Qui | Sa question | Ce qu'elle décide avec |
+|---|---|---|
+| La directrice commerciale | Quel magasin décroche ? | Où lancer une promotion |
+| Le responsable de magasin | Qu'est-ce qui se vend ? | Quoi remettre en rayon |
+| Le contrôle de gestion | Ce total est-il juste ? | S'il peut le publier |
+
+**Le problème :** le fichier envoyé par les caisses est imparfait. Le 7 décembre, si on l'additionne tel quel, on trouve 21 690,99 €. Les caisses ont encaissé 21 396,28 €. Dix ventes sont arrivées deux fois, soit 294,71 € de trop. Sur la semaine, l'écart monte à 2 284,82 €. Et 8 ventes du jour sont incomplètes : sans magasin, par exemple.
+
+**Ta mission :** livrer chaque matin un chiffre d'affaires juste, par magasin et par catégorie, et pouvoir l'expliquer.
+
 ## Démarrer
 
 **Sur ta machine :**
@@ -16,9 +32,7 @@ Tu vas reconstruire, en Python, Spark et Airflow, un flux de ventes que tu sais 
 
 Python, Spark et Airflow sont dans Docker, tu n'as pas à les installer. Compte 5 à 10 minutes la première fois.
 
-**Dans GitHub Codespaces :** tout démarre seul.
-
-À la fin, la commande affiche l'adresse d'Airflow : http://localhost:8080, ou le port libre suivant si celui-ci est déjà pris. Il n'y a pas de mot de passe. Dans Codespaces, passe par l'onglet **Ports**, port 8080.
+À la fin, la commande affiche l'adresse d'Airflow : http://localhost:8080, ou le port libre suivant si celui-ci est déjà pris. Il n'y a pas de mot de passe.
 
 ## Ta première victoire
 
@@ -46,9 +60,9 @@ Chaque exemple tient en 25 lignes environ. Ouvre le fichier, change la ligne mar
 | Préparer le notebook Databricks | `./projet databricks` |
 | Tout arrêter, tout remettre à zéro | `./projet arreter`, `./projet recommencer` |
 
-## Le projet en bref
+## Le flux en bref
 
-Une enseigne fictive de 5 magasins dépose chaque soir un fichier de ventes. Une API donne le catalogue des produits. Le flux produit le chiffre d'affaires par magasin et par catégorie.
+Chaque soir, le flux lit le fichier des ventes et une API qui donne le catalogue des produits. Il nettoie, contrôle, puis calcule le chiffre d'affaires.
 
 ```mermaid
 flowchart LR
@@ -75,7 +89,6 @@ L'explication complète, étape par étape, est dans [COULISSES.md](COULISSES.md
 | `tests/` | Les tests qui valident chaque module |
 | `api/`, `outils/` | Fournis : le catalogue produits et les outils du projet |
 | `donnees/` | Les données fictives et l'incident du module 3 |
-| `positionnement/` | Tes annonces et ta page de positionnement |
 | `lac/` | Créé par le flux : bronze, silver, gold |
 
 Toutes les données sont inventées. N'ajoute jamais ici de données d'un client ou d'un employeur.

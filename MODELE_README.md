@@ -28,4 +28,4 @@
 
 ## Lancer le projet
 
-[Les commandes, testées dans un Codespace neuf]
+[Les commandes, testées en repartant de zéro]
